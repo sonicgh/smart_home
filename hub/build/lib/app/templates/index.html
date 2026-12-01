@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · ESP Home{% endblock %}
+{% block content %}
+<div
+  id="dashboard"
+  hx-ext="sse"
+  sse-connect="/api/events"
+  sse-swap="state"
+>
+  {% include "partials/dashboard.html" %}
+</div>
+{% endblock %}

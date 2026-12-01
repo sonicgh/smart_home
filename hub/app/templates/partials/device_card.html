@@ -1,0 +1,60 @@
+{% set value = states.value(node.node_id, device.id) %}
+{% set is_on = value in [true, 1, "on", "ON", "true", "True"] %}
+{% set endpoint = "/api/nodes/" ~ node.node_id ~ "/devices/" ~ device.id ~ "/command" %}
+<article class="card" id="device-{{ node.node_id }}-{{ device.id }}">
+  <header class="card-head">
+    <div>
+      <h3>{{ device.name }}</h3>
+      <span class="type">{{ device.type.value }}</span>
+    </div>
+    {% if device.pin is not none %}
+      <span class="pin">GPIO {{ device.pin }}</span>
+    {% endif %}
+  </header>
+
+  {% if device.type.value == "switch" %}
+    <div class="value">{{ 'On' if is_on else 'Off' }}</div>
+    <form hx-post="{{ endpoint }}" hx-target="#dashboard" hx-swap="innerHTML">
+      <input type="hidden" name="action" value="toggle">
+      <button class="btn {{ 'btn-on' if is_on else 'btn-off' }}" type="submit">
+        {{ 'Turn off' if is_on else 'Turn on' }}
+      </button>
+    </form>
+
+  {% elif device.type.value == "sensor" %}
+    <div class="value">
+      {{ value if value is not none else '—' }}{% if value is not none and device.unit %} {{ device.unit }}{% endif %}
+    </div>
+    <p class="muted small">Updated {{ states.ts(node.node_id, device.id) | localtime }}</p>
+
+  {% elif device.type.value == "pwm" %}
+    {% set raw = value if value is not none else 0 %}
+    <div class="value">{{ raw }}</div>
+    <form class="pwm" hx-post="{{ endpoint }}" hx-target="#dashboard" hx-swap="innerHTML" hx-trigger="change">
+      <input type="hidden" name="action" value="set">
+      <input
+        type="range"
+        name="value"
+        min="{{ device.min if device.min is not none else 0 }}"
+        max="{{ device.max if device.max is not none else 1023 }}"
+        value="{{ raw }}"
+      >
+      <output>{{ raw }}</output>
+    </form>
+
+  {% elif device.type.value in ["ir", "rf"] %}
+    {% if device.commands %}
+      <div class="button-row">
+        {% for command_name in device.commands %}
+          <form hx-post="{{ endpoint }}" hx-target="#dashboard" hx-swap="innerHTML">
+            <input type="hidden" name="action" value="set">
+            <input type="hidden" name="value" value="{{ command_name }}">
+            <button class="btn btn-ghost" type="submit">{{ command_name }}</button>
+          </form>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted small">No commands configured.</p>
+    {% endif %}
+  {% endif %}
+</article>

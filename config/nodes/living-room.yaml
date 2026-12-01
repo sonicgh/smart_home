@@ -1,0 +1,27 @@
+node_id: living-room
+name: Living Room
+location: Ground Floor
+
+devices:
+  - id: ceiling_light
+    type: switch
+    name: Ceiling Light
+    pin: 26
+    active_low: true
+    safe_default: "off"
+
+  - id: temperature
+    type: sensor
+    name: Temperature
+    driver: dht22
+    pin: 27
+    unit: "°C"
+    poll_interval: 30
+
+  - id: led_strip
+    type: pwm
+    name: LED Strip
+    pin: 25
+    frequency: 1000
+    min: 0
+    max: 1023

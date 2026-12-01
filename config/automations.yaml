@@ -1,0 +1,23 @@
+- id: motion-turns-on-garage-light
+  name: Motion turns on garage light
+  when:
+    node: garage
+    device: motion
+    equals: true
+  then:
+    - action: turn_on
+      node: garage
+      device: door_light
+  cooldown: 30
+
+- id: motion-turns-off-garage-light
+  name: Motion clears, turn off garage light
+  when:
+    node: garage
+    device: motion
+    equals: false
+  then:
+    - action: turn_off
+      node: garage
+      device: door_light
+  cooldown: 30

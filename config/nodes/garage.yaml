@@ -1,0 +1,26 @@
+node_id: garage
+name: Garage
+location: Ground Floor
+
+devices:
+  - id: door_light
+    type: switch
+    name: Garage Light
+    pin: 26
+    active_low: false
+    safe_default: "off"
+
+  - id: motion
+    type: sensor
+    name: Motion
+    driver: gpio
+    pin: 27
+    pull: down
+    poll_interval: 1
+
+  - id: garage_door
+    type: rf
+    name: Garage Door
+    commands:
+      open: "OPEN_CODE"
+      close: "CLOSE_CODE"

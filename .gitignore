@@ -1,0 +1,28 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Runtime data
+data/
+hub/data/
+mosquitto/data/
+mosquitto/passwd
+mosquitto/passwd.commands
+mosquitto/acl
+secrets/
+*.log
+
+# Firmware build artifacts
+firmware/*.mpy
+firmware/**/*.mpy

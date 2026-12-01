@@ -1,0 +1,27 @@
+# Secure overlay. Run:
+#   ./scripts/bootstrap.sh
+#   docker compose -f docker-compose.yml -f docker-compose.secure.yml up --build -d
+services:
+  mosquitto:
+    environment:
+      MQTT_HUB_USER: ${MQTT_HUB_USER:-hub}
+      MQTT_HUB_PASSWORD: ${MQTT_HUB_PASSWORD:?Run scripts/bootstrap.sh and set MQTT_HUB_PASSWORD in .env}
+    volumes: !override
+      - ./mosquitto/mosquitto.secure.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - mosquitto_data:/mosquitto/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mosquitto_sub -h localhost -p 1883 -u \"$$MQTT_HUB_USER\" -P \"$$MQTT_HUB_PASSWORD\" -t '$$SYS/broker/version' -C 1 -W 3 >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  hub:
+    environment:
+      MQTT_USERNAME: ${MQTT_HUB_USER:-hub}
+      MQTT_PASSWORD: ${MQTT_HUB_PASSWORD:?Run scripts/bootstrap.sh and set MQTT_HUB_PASSWORD in .env}

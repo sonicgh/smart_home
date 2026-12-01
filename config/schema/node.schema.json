@@ -1,0 +1,214 @@
+{
+  "$defs": {
+    "DeviceConfig": {
+      "additionalProperties": true,
+      "description": "A single controllable or readable device attached to a node.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/DeviceType"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "pin": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pin"
+        },
+        "driver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Driver"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "poll_interval": {
+          "default": 30,
+          "minimum": 1,
+          "title": "Poll Interval",
+          "type": "integer"
+        },
+        "active_low": {
+          "default": false,
+          "title": "Active Low",
+          "type": "boolean"
+        },
+        "safe_default": {
+          "default": "off",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "title": "Safe Default",
+          "type": "string"
+        },
+        "frequency": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frequency"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "pull": {
+          "anyOf": [
+            {
+              "enum": [
+                "up",
+                "down"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pull"
+        },
+        "invert": {
+          "default": false,
+          "title": "Invert",
+          "type": "boolean"
+        },
+        "commands": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Commands"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name"
+      ],
+      "title": "DeviceConfig",
+      "type": "object"
+    },
+    "DeviceType": {
+      "enum": [
+        "switch",
+        "sensor",
+        "pwm",
+        "ir",
+        "rf"
+      ],
+      "title": "DeviceType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "description": "A single ESP32 node and all devices attached to it.",
+  "properties": {
+    "node_id": {
+      "minLength": 1,
+      "pattern": "^[a-z0-9_-]+$",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "location": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Location"
+    },
+    "devices": {
+      "items": {
+        "$ref": "#/$defs/DeviceConfig"
+      },
+      "minItems": 1,
+      "title": "Devices",
+      "type": "array"
+    }
+  },
+  "required": [
+    "node_id",
+    "name",
+    "devices"
+  ],
+  "title": "NodeConfig",
+  "type": "object"
+}

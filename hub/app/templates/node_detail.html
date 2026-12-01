@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ node.name }} · ESP Home{% endblock %}
+{% block content %}
+<a class="back" href="/">&larr; Dashboard</a>
+
+<div class="node-head">
+  <div>
+    <h2>{{ node.name }}</h2>
+    <p class="muted">{{ node.location or node.node_id }}</p>
+  </div>
+  <span class="status {{ 'online' if states.online(node.node_id) else 'offline' }}">
+    {{ 'Online' if states.online(node.node_id) else 'Offline' }}
+  </span>
+</div>
+
+<div class="grid">
+  {% for device in node.devices %}
+    {% include "partials/device_card.html" %}
+  {% endfor %}
+</div>
+
+{% set sensors = node.devices | selectattr("type.value", "equalto", "sensor") | list %}
+{% if sensors %}
+<section class="panel">
+  <h2>Sensor history</h2>
+  <p class="muted">Last 24 hours from SQLite.</p>
+  {% for device in sensors %}
+    <div class="chart-block">
+      <h3>{{ device.name }}</h3>
+      <canvas
+        class="history-chart"
+        data-node="{{ node.node_id }}"
+        data-device="{{ device.id }}"
+        height="160"
+      ></canvas>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', path='js/history.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Config · ESP Home{% endblock %}
+{% block content %}
+<h2>Configuration</h2>
+<p class="muted">
+  These are the generated firmware configs (without Wi-Fi or MQTT secrets).
+  Edit <code>config/nodes/*.yaml</code> to change them, then restart the hub.
+</p>
+
+{% for node_id, config in configs.items() %}
+<section class="panel">
+  <div class="node-head">
+    <div>
+      <h3>{{ node_id }}</h3>
+      <p class="muted small">{{ config.name }}</p>
+    </div>
+    <span class="pin">firmware config</span>
+  </div>
+  <pre class="code">{{ config | tojson(indent=2) }}</pre>
+  <p class="muted small">
+    Deploy with
+    <code>python firmware/tools/deploy.py --port &lt;PORT&gt; --node {{ node_id }}</code>
+  </p>
+</section>
+{% else %}
+<p class="empty">No nodes configured.</p>
+{% endfor %}
+{% endblock %}

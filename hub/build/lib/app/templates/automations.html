@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Automations · ESP Home{% endblock %}
+{% block content %}
+<h2>Automations</h2>
+<p class="muted">Rules are loaded from <code>config/automations.yaml</code> at startup.</p>
+
+{% for rule in rules %}
+<article class="card rule">
+  <header class="card-head">
+    <div>
+      <h3>{{ rule.name or rule.id }}</h3>
+      <span class="type">rule</span>
+    </div>
+    <span class="pin">cooldown {{ rule.cooldown }}s</span>
+  </header>
+
+  <p class="muted small">
+    When
+    <strong>{{ rule.when.node }}/{{ rule.when.device }}</strong>
+    {% if rule.when.is_true is not none %}
+      is {{ 'true' if rule.when.is_true else 'false' }}
+    {% elif rule.when.equals is not none %}
+      equals {{ rule.when.equals }}
+    {% elif rule.when.above is not none %}
+      is above {{ rule.when.above }}
+    {% elif rule.when.below is not none %}
+      is below {{ rule.when.below }}
+    {% endif %}
+  </p>
+
+  <ul class="action-list">
+    {% for action in rule.then %}
+      <li>{{ action.action }} → {{ action.node }}/{{ action.device }}{% if action.value is not none %} = {{ action.value }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</article>
+{% else %}
+<p class="empty">No automations configured yet.</p>
+{% endfor %}
+{% endblock %}

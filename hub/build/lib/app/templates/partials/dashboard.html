@@ -1,0 +1,23 @@
+{% if not nodes %}
+  <p class="empty">No nodes configured. Add a YAML file under <code>config/nodes/</code>.</p>
+{% endif %}
+
+{% for node in nodes %}
+<section class="node" data-node="{{ node.node_id }}">
+  <div class="node-head">
+    <div>
+      <h2><a href="/nodes/{{ node.node_id }}">{{ node.name }}</a></h2>
+      <p class="muted">{{ node.location or node.node_id }}</p>
+    </div>
+    <span class="status {{ 'online' if states.online(node.node_id) else 'offline' }}">
+      {{ 'Online' if states.online(node.node_id) else 'Offline' }}
+    </span>
+  </div>
+
+  <div class="grid">
+    {% for device in node.devices %}
+      {% include "partials/device_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
